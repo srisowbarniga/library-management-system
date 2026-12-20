@@ -1,61 +1,56 @@
 package com.library.management.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "borrow_records")
 public class IssueBook {
 
     @Id
-    private Long borrow_id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "borrow_id")
+    private Long borrowId;
 
-    private Long book_id;
-    private Long member_id;
-    private String issue_date;
-    private String return_date;
+    @Column(name = "book_id")
+    private Long bookId;
 
-    public IssueBook() {
-    }
+    @Column(name = "member_id")
+    private Long memberId;
 
-    public Long getBorrow_id() {
-        return borrow_id;
-    }
+    @Column(name = "issue_date")
+    private LocalDate issueDate;
 
-    public void setBorrow_id(Long borrow_id) {
-        this.borrow_id = borrow_id;
-    }
+    @Column(name = "due_date")
+    private LocalDate dueDate;
 
-    public Long getBook_id() {
-        return book_id;
-    }
+    @Column(name = "return_date")
+    private LocalDate returnDate;
 
-    public void setBook_id(Long book_id) {
-        this.book_id = book_id;
-    }
+    @Column(name = "fine")
+    private Double fine = 0.0;
 
-    public Long getMember_id() {
-        return member_id;
-    }
+    public IssueBook() {}
 
-    public void setMember_id(Long member_id) {
-        this.member_id = member_id;
-    }
+    public Long getBorrowId() { return borrowId; }
+    public void setBorrowId(Long borrowId) { this.borrowId = borrowId; }
 
-    public String getIssue_date() {
-        return issue_date;
-    }
+    public Long getBookId() { return bookId; }
+    public void setBookId(Long bookId) { this.bookId = bookId; }
 
-    public void setIssue_date(String issue_date) {
-        this.issue_date = issue_date;
-    }
+    public Long getMemberId() { return memberId; }
+    public void setMemberId(Long memberId) { this.memberId = memberId; }
 
-    public String getReturn_date() {
-        return return_date;
-    }
+    public LocalDate getIssueDate() { return issueDate; }
+    public void setIssueDate(LocalDate issueDate) { this.issueDate = issueDate; }
 
-    public void setReturn_date(String return_date) {
-        this.return_date = return_date;
-    }
+    public LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+
+    public LocalDate getReturnDate() { return returnDate; }
+    public void setReturnDate(LocalDate returnDate) { this.returnDate = returnDate; }
+
+    public Double getFine() { return fine; }
+    public void setFine(Double fine) { this.fine = fine; }
 }

@@ -1,46 +1,56 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Member Management</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Members')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>👥 Member Management</h1>
-</header>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h2 class="page-title mb-4">👥 Member Management</h2>
 
-<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card content-card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Registered Members</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                            <tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="member : ${members}">
+                                <td th:text="${member.memberId}"></td>
+                                <td th:text="${member.name}"></td>
+                                <td th:text="${member.phone} ?: '-'"></td>
+                                <td th:text="${member.email} ?: '-'"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(members)}">
+                                <td colspan="4" class="text-center text-muted py-4">No members yet. Add one to start issuing books.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-    <div class="card">
-
-        <h2>Registered Members</h2>
-
-        <table border="1" cellpadding="10">
-
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Phone</th>
-                <th>Email</th>
-            </tr>
-
-            <tr th:each="member : ${members}">
-                <td th:text="${member.memberId}"></td>
-                <td th:text="${member.name}"></td>
-                <td th:text="${member.phone}"></td>
-                <td th:text="${member.email}"></td>
-            </tr>
-
-        </table>
-
-        <br>
-
-        <a href="/home">⬅ Back to Dashboard</a>
-
+        <div class="col-lg-4">
+            <div class="card content-card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Add Member</h5>
+                    <form th:action="@{/members/add}" method="post">
+                        <div class="mb-3"><input type="text" name="name" class="form-control" placeholder="Full name" required></div>
+                        <div class="mb-3"><input type="text" name="phone" class="form-control" placeholder="Phone"></div>
+                        <div class="mb-3"><input type="email" name="email" class="form-control" placeholder="Email"></div>
+                        <button type="submit" class="btn btn-primary w-100">Add Member</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
+</main>
 
-</div>
-
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

@@ -1,65 +1,83 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Book Management</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Books')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>📚 Book Management</h1>
-</header>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h2 class="page-title mb-4">📚 Book Management</h2>
 
-<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card content-card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">All Books
+                        <span class="badge text-bg-secondary ms-2" th:text="${results.totalElements} + ' found'">0 found</span>
+                    </h5>
 
-    <div class="card">
+                    <form th:replace="~{fragments/layout :: filters('/books')}"></form>
 
-        <h2>Available Books</h2>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                            <tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="book : ${results.content}">
+                                <td th:text="${book.id}"></td>
+                                <td th:text="${book.title}"></td>
+                                <td th:text="${book.author}"></td>
+                                <td th:text="${book.category} ?: '-'"></td>
+                                <td th:text="'₹' + ${book.price}"></td>
+                                <td>
+                                    <span th:if="${book.available}" class="badge text-bg-success">Available</span>
+                                    <th:block th:unless="${book.available}">
+                                        <span class="badge text-bg-warning">Issued</span>
+                                        <div class="small text-muted" th:if="${dueDates[book.id] != null}">
+                                            Due back <span th:text="${#temporals.format(dueDates[book.id], 'dd MMM')}"></span>
+                                        </div>
+                                    </th:block>
+                                </td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" th:href="@{/books/edit/{id}(id=${book.id})}">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger" th:href="@{/books/delete/{id}(id=${book.id})}"
+                                       onclick="return confirm('Delete this book?');">Delete</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${results.empty}">
+                                <td colspan="7" class="text-center text-muted py-4">No books match your search.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
 
-        <table border="1" cellpadding="10">
-
-            <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Author</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th th:if="${role == 'admin'}">Action</th>
-            </tr>
-
-            <tr th:each="book : ${books}">
-                <td th:text="${book.id}"></td>
-                <td th:text="${book.title}"></td>
-                <td th:text="${book.author}"></td>
-                <td th:text="${book.price}"></td>
-                <td th:text="${book.available ? 'Available' : 'Issued'}"></td>
-                <td th:if="${role == 'admin'}">
-                    <a th:href="@{/books/edit/{id}(id=${book.id})}">✏ Edit</a> |
-                    <a th:href="@{/books/delete/{id}(id=${book.id})}"
-                       onclick="return confirm('Delete this book?');">🗑 Delete</a>
-                </td>
-            </tr>
-
-        </table>
-
-        <div th:if="${role == 'admin'}" style="margin-top:20px;">
-            <h3>Add New Book</h3>
-            <form action="/books/add" method="post">
-                <input type="text" name="title" placeholder="Title" required><br><br>
-                <input type="text" name="author" placeholder="Author" required><br><br>
-                <input type="number" name="price" step="0.01" placeholder="Price" required><br><br>
-                <label><input type="checkbox" name="available" value="true" checked> Available</label><br><br>
-                <button type="submit">Add Book</button>
-            </form>
+                    <nav th:replace="~{fragments/layout :: pager('/books')}"></nav>
+                </div>
+            </div>
         </div>
 
-        <br>
-
-        <a href="/home">⬅ Back to Dashboard</a>
-
+        <div class="col-lg-4">
+            <div class="card content-card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Add New Book</h5>
+                    <form th:action="@{/books/add}" method="post">
+                        <div class="mb-3"><input type="text" name="title" class="form-control" placeholder="Title" required></div>
+                        <div class="mb-3"><input type="text" name="author" class="form-control" placeholder="Author" required></div>
+                        <div class="mb-3"><input type="text" name="category" class="form-control" placeholder="Category (e.g. Java, Fiction)"></div>
+                        <div class="mb-3"><input type="number" name="price" step="0.01" class="form-control" placeholder="Price" required></div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="available" value="true" id="avail" checked>
+                            <label class="form-check-label" for="avail">Available</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Add Book</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
+</main>
 
-</div>
-
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

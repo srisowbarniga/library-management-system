@@ -1,65 +1,41 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>Library Login</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
 <body class="login-body">
+<div class="container px-3">
+    <div class="card login-card mx-auto">
+        <div class="card-body p-4 p-md-5">
+            <h2 class="text-center fw-bold mb-1">📚 LibraryHub</h2>
+            <p class="text-center text-muted mb-4">Library Management System</p>
 
-<div class="login-container">
-
-    <div class="login-card">
-
-        <h1>📚 Library Management System</h1>
-
-        <form action="/home" method="get">
-
-            <input type="text"
-                   name="username"
-                   placeholder="Username"
-                   required>
-
-            <input type="password"
-                   name="password"
-                   placeholder="Password"
-                   required>
-
-            <h3>Login As</h3>
-
-            <div class="role-selection">
-
-                <label>
-                    <input type="radio"
-                           name="role"
-                           value="admin"
-                           checked>
-                    Admin
-                </label>
-
-                <label>
-                    <input type="radio"
-                           name="role"
-                           value="student">
-                    Student
-                </label>
-
+            <div th:if="${param.error}" class="alert alert-danger py-2">Invalid username or password.</div>
+            <div th:if="${param.roleError}" class="alert alert-danger py-2">
+                This account is not a <strong th:text="${param.roleError[0]}">admin</strong> account.
+                Please select the correct login type.
             </div>
+            <div th:if="${param.logout}" class="alert alert-success py-2">You have been logged out.</div>
 
-            <button type="submit">
-                Login
-            </button>
+            <form th:action="@{/login}" method="post" autocomplete="off">
+                <label class="form-label d-block">Login as</label>
+                <div class="btn-group w-100 mb-3" role="group">
+                    <input type="radio" class="btn-check" name="loginRole" id="roleAdmin" value="admin" checked>
+                    <label class="btn btn-outline-primary" for="roleAdmin">👨‍💼 Admin</label>
+                    <input type="radio" class="btn-check" name="loginRole" id="roleStudent" value="student">
+                    <label class="btn btn-outline-primary" for="roleStudent">🎓 Student</label>
+                </div>
 
-            <div class="forgot">
-                <a href="/forgot-password">
-                    Forgot Password?
-                </a>
-            </div>
-
-        </form>
-
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control form-control-lg" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control form-control-lg" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Login</button>
+            </form>
+        </div>
     </div>
-
 </div>
-
 </body>
 </html>

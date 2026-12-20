@@ -1,57 +1,162 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Library Management System</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>📚 Library Management System</h1>
-</header>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h2 class="page-title mb-4">Dashboard</h2>
 
-<div class="container">
-
-    <div class="dashboard">
-
-        <div class="card">
-            <h2>150</h2>
-            <p>Total Books</p>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-lg">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-number" th:text="${stats.totalBooks}">0</div>
+                <div class="stat-label">Total Books</div>
+            </div>
         </div>
-
-        <div class="card">
-            <h2>45</h2>
-            <p>Total Members</p>
+        <div class="col-6 col-md-4 col-lg">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-number" th:text="${stats.totalMembers}">0</div>
+                <div class="stat-label">Members</div>
+            </div>
         </div>
-
-        <div class="card">
-            <h2>12</h2>
-            <p>Issued Books</p>
+        <div class="col-6 col-md-4 col-lg">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-number" th:text="${stats.issuedBooks}">0</div>
+                <div class="stat-label">Issued</div>
+            </div>
         </div>
-
-        <div class="card">
-            <h2>138</h2>
-            <p>Available Books</p>
+        <div class="col-6 col-md-4 col-lg">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-number" th:text="${stats.availableBooks}">0</div>
+                <div class="stat-label">Available</div>
+            </div>
         </div>
-
+        <div class="col-12 col-md-4 col-lg">
+            <div class="card stat-card danger text-center p-3">
+                <div class="stat-number" th:text="${stats.overdueBooks}">0</div>
+                <div class="stat-label">Overdue</div>
+            </div>
+        </div>
     </div>
 
-    <div class="menu">
+    <!-- ================= ADMIN ================= -->
+    <th:block th:if="${role == 'admin'}">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="card stat-card text-center p-3">
+                <div class="stat-number" th:text="'₹' + ${stats.finesCollected}">₹0</div>
+                <div class="stat-label">Fines collected</div></div></div>
+            <div class="col-md-4"><div class="card stat-card text-center p-3">
+                <div class="stat-number" th:text="${extra.activeReservations}">0</div>
+                <div class="stat-label">Active reservations</div></div></div>
+            <div class="col-md-4"><div class="card stat-card text-center p-3">
+                <div class="stat-number" style="font-size: 1.6rem;" th:text="${extra.topCategory}">-</div>
+                <div class="stat-label">Most borrowed category</div></div></div>
+        </div>
 
-        <a th:if="${role == 'admin'}" href="/books">📚 Book Management</a>
-        <a th:if="${role == 'admin'}" href="/members">👤 Member Management</a>
-        <a th:if="${role == 'admin'}" href="/issue-books">📖 Issue Book</a>
-        <a th:if="${role == 'admin'}" href="/return-books">↩ Return Book</a>
-        <a th:if="${role == 'admin'}" href="/reports">📊 Reports</a>
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card content-card h-100"><div class="card-body">
+                    <h5 class="card-title">Issued vs Returned (last 14 days)</h5>
+                    <div style="position: relative; height: 260px;"><canvas id="activityChart"></canvas></div>
+                </div></div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card content-card h-100"><div class="card-body">
+                    <h5 class="card-title">Book status</h5>
+                    <div style="position: relative; height: 260px;"><canvas id="statusChart"></canvas></div>
+                </div></div>
+            </div>
+        </div>
 
-        <a th:if="${role == 'student'}" href="/search-book">🔍 Search Books</a>
-        <a th:if="${role == 'student'}" href="/my-account">👤 My Account</a>
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card content-card h-100"><div class="card-body">
+                    <h5 class="card-title">Most borrowed books</h5>
+                    <div style="position: relative; height: 260px;"><canvas id="topChart"></canvas></div>
+                </div></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card content-card h-100"><div class="card-body">
+                    <h5 class="card-title mb-3">Recent activity</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-start px-0" th:each="a : ${activity}">
+                            <div>
+                                <span class="badge me-2" th:classappend="${a.badgeClass}" th:text="${a.label}">Issued</span>
+                                <span th:text="${a.text}">text</span>
+                            </div>
+                            <small class="text-muted text-nowrap ms-2" th:text="${a.when}">Today</small>
+                        </li>
+                        <li class="list-group-item text-muted px-0" th:if="${#lists.isEmpty(activity)}">No activity yet.</li>
+                    </ul>
+                </div></div>
+            </div>
+        </div>
 
-        <a href="/logout">🚪 Logout</a>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg"><a class="action-tile" th:href="@{/books}"><span class="icon">📚</span>Books</a></div>
+            <div class="col-6 col-md-4 col-lg"><a class="action-tile" th:href="@{/members}"><span class="icon">👤</span>Members</a></div>
+            <div class="col-6 col-md-4 col-lg"><a class="action-tile" th:href="@{/issue-books}"><span class="icon">📖</span>Issue Book</a></div>
+            <div class="col-6 col-md-4 col-lg"><a class="action-tile" th:href="@{/return-books}"><span class="icon">↩️</span>Return Book</a></div>
+            <div class="col-12 col-md-4 col-lg"><a class="action-tile" th:href="@{/reports}"><span class="icon">📊</span>Reports</a></div>
+        </div>
+    </th:block>
 
-    </div>
+    <!-- ================= STUDENT ================= -->
+    <th:block th:if="${role != 'admin'}">
+        <h5 class="page-title mb-3">📖 Recommended for you</h5>
+        <div class="mb-4" th:replace="~{fragments/layout :: recommendations(${recommendations})}"></div>
 
-</div>
+        <div class="row g-3">
+            <div class="col-6"><a class="action-tile" th:href="@{/search-book}"><span class="icon">🔍</span>Search Books</a></div>
+            <div class="col-6"><a class="action-tile" th:href="@{/my-account}"><span class="icon">👤</span>My Account</a></div>
+        </div>
+    </th:block>
+</main>
 
+<script th:replace="~{fragments/layout :: scripts}"></script>
+
+<th:block th:if="${role == 'admin'}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        const charts = /*[[${charts}]]*/ {};
+
+        new Chart(document.getElementById('activityChart'), {
+            type: 'line',
+            data: {
+                labels: charts.dayLabels,
+                datasets: [
+                    { label: 'Issued', data: charts.issuedPerDay, borderColor: '#3498db',
+                      backgroundColor: 'rgba(52,152,219,.15)', tension: 0.3, fill: true },
+                    { label: 'Returned', data: charts.returnedPerDay, borderColor: '#2ecc71',
+                      backgroundColor: 'rgba(46,204,113,.15)', tension: 0.3, fill: true }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false,
+                       scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Available', 'Issued', 'Overdue'],
+                datasets: [{ data: charts.statusData, backgroundColor: ['#2ecc71', '#3498db', '#e74c3c'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        new Chart(document.getElementById('topChart'), {
+            type: 'bar',
+            data: {
+                labels: charts.topLabels,
+                datasets: [{ label: 'Times borrowed', data: charts.topCounts, backgroundColor: '#3498db' }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                       plugins: { legend: { display: false } },
+                       scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+</th:block>
 </body>
 </html>

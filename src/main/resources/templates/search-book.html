@@ -1,69 +1,66 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Search Book</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Search Books')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>🔍 Search Books</h1>
-</header>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h2 class="page-title mb-4">🔍 Search Books</h2>
 
-<div class="container">
+    <div class="card content-card">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Library Catalogue
+                <span class="badge text-bg-secondary ms-2" th:text="${results.totalElements} + ' found'">0 found</span>
+            </h5>
 
-    <div class="card">
+            <form th:replace="~{fragments/layout :: filters('/search-book')}"></form>
+            <p class="text-muted small">Fill any fields together to narrow the results. Issued books can be reserved.</p>
 
-        <h2>Search by Title</h2>
-        <form action="/search-book" method="get">
-            <input type="text" name="title" placeholder="Enter Book Title">
-            <button type="submit">Search</button>
-        </form>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Title</th><th>Author</th><th>Category</th><th>Price</th><th>Availability</th>
+                        <th th:if="${role == 'student'}"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="book : ${results.content}">
+                        <td th:text="${book.title}"></td>
+                        <td th:text="${book.author}"></td>
+                        <td th:text="${book.category} ?: '-'"></td>
+                        <td th:text="'₹' + ${book.price}"></td>
+                        <td>
+                            <span th:if="${book.available}" class="badge text-bg-success">Available</span>
+                            <th:block th:unless="${book.available}">
+                                <span class="badge text-bg-warning">Issued</span>
+                                <div class="small text-muted" th:if="${dueDates[book.id] != null}">
+                                    Due back <span th:text="${#temporals.format(dueDates[book.id], 'dd MMM')}"></span>
+                                </div>
+                            </th:block>
+                            <div class="small text-muted" th:if="${waiting[book.id] != null}"
+                                 th:text="${waiting[book.id]} + ' waiting'"></div>
+                        </td>
+                        <td th:if="${role == 'student'}">
+                            <form th:if="${book.available != true or waiting[book.id] != null}"
+                                  th:action="@{/reservations/reserve/{id}(id=${book.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Reserve</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${results.empty}">
+                        <td colspan="6" class="text-center text-muted py-4">No books match your search.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
 
-        <h2>Search by Author</h2>
-        <form action="/search-book" method="get">
-            <input type="text" name="author" placeholder="Enter Author Name">
-            <button type="submit">Search</button>
-        </form>
-
-        <h2>Search by Category</h2>
-        <form action="/search-book" method="get">
-            <input type="text" name="category" placeholder="Enter Category">
-            <button type="submit">Search</button>
-        </form>
-
-        <div th:if="${results != null}">
-            <h2>Book Details</h2>
-
-            <table border="1" cellpadding="10">
-                <tr>
-                    <th>ID</th>
-                    <th>Title</th>
-                    <th>Author</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                </tr>
-
-                <tr th:each="book : ${results}">
-                    <td th:text="${book.id}"></td>
-                    <td th:text="${book.title}"></td>
-                    <td th:text="${book.author}"></td>
-                    <td th:text="${book.category}"></td>
-                    <td th:text="${book.price}"></td>
-                    <td th:text="${book.available ? 'Available' : 'Issued'}"></td>
-                </tr>
-            </table>
-
-            <p th:if="${#lists.isEmpty(results)}">No books found.</p>
+            <nav th:replace="~{fragments/layout :: pager('/search-book')}"></nav>
         </div>
-
-        <br>
-        <a href="/home">⬅ Back to Dashboard</a>
-
     </div>
+</main>
 
-</div>
-
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

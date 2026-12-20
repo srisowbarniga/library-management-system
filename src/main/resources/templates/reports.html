@@ -1,32 +1,82 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Library Reports</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>📊 Library Reports</h1>
-</header>
+<main class="container py-4">
+    <h2 class="page-title mb-4">📊 Reports</h2>
 
-<div class="container">
-
-    <div class="card">
-        <h2>Reports Summary</h2>
-
-        <p>📚 Total Books : 150</p>
-        <p>👥 Total Members : 45</p>
-        <p>📖 Issued Books : 12</p>
-        <p>✅ Available Books : 138</p>
-
-        <br>
-
-        <a href="/home">⬅ Back to Dashboard</a>
-
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-lg-2"><div class="card stat-card text-center p-3">
+            <div class="stat-number" th:text="${stats.totalBooks}">0</div><div class="stat-label">Total Books</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="card stat-card text-center p-3">
+            <div class="stat-number" th:text="${stats.totalMembers}">0</div><div class="stat-label">Members</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="card stat-card text-center p-3">
+            <div class="stat-number" th:text="${stats.issuedBooks}">0</div><div class="stat-label">Issued</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="card stat-card text-center p-3">
+            <div class="stat-number" th:text="${stats.availableBooks}">0</div><div class="stat-label">Available</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="card stat-card danger text-center p-3">
+            <div class="stat-number" th:text="${stats.overdueBooks}">0</div><div class="stat-label">Overdue</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="card stat-card text-center p-3">
+            <div class="stat-number" th:text="'₹' + ${stats.finesCollected}">₹0</div><div class="stat-label">Fines Collected</div></div></div>
     </div>
 
-</div>
+    <div class="card content-card">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Overdue Books</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr><th>#</th><th>Book</th><th>Member</th><th>Due</th><th>Days Late</th><th>Fine</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="i : ${overdue}">
+                        <td th:text="${i.borrowId}"></td>
+                        <td th:text="${i.bookTitle}"></td>
+                        <td th:text="${i.memberName}"></td>
+                        <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${i.daysLate}"></td>
+                        <td th:text="'₹' + ${i.fine}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(overdue)}">
+                        <td colspan="6" class="text-center text-muted py-4">No overdue books. 🎉</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
+    <div class="card content-card mt-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Active Reservations</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr><th>Book</th><th>Member</th><th>Reserved on</th><th>Queue position</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${reservations}">
+                        <td th:text="${r.bookTitle}"></td>
+                        <td th:text="${r.memberName}"></td>
+                        <td th:text="${#temporals.format(r.reservedDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${r.position}"></td>
+                        <td>
+                            <span th:if="${r.ready}" class="badge text-bg-success">Ready to collect</span>
+                            <span th:unless="${r.ready}" class="badge text-bg-secondary">Waiting</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(reservations)}">
+                        <td colspan="5" class="text-center text-muted py-4">No active reservations.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

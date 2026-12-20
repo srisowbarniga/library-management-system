@@ -1,48 +1,73 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Return Book Management</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Return Book')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>↩ Return Book Management</h1>
-</header>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h2 class="page-title mb-4">↩️ Return Book</h2>
 
-<div class="container">
-
-    <div class="card">
-
-        <h2>Returned Books</h2>
-
-        <table border="1" cellpadding="10">
-
-            <tr>
-                <th>Borrow ID</th>
-                <th>Book ID</th>
-                <th>Member ID</th>
-                <th>Issue Date</th>
-                <th>Return Date</th>
-            </tr>
-
-            <tr>
-                <td>1</td>
-                <td>101</td>
-                <td>201</td>
-                <td>2026-06-01</td>
-                <td>2026-06-15</td>
-            </tr>
-
-        </table>
-
-        <br>
-
-        <a href="/home">⬅ Back to Dashboard</a>
-
+    <div class="card content-card mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-1">Currently Issued</h5>
+            <p class="text-muted small mb-3">Fine: ₹<span th:text="${finePerDay}">5</span> per day after the due date.</p>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr><th>#</th><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Late (days)</th><th>Fine now</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="i : ${active}" th:classappend="${i.overdue} ? 'table-danger'">
+                        <td th:text="${i.borrowId}"></td>
+                        <td th:text="${i.bookTitle}"></td>
+                        <td th:text="${i.memberName}"></td>
+                        <td th:text="${#temporals.format(i.issueDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${i.daysLate}"></td>
+                        <td th:text="${i.fine > 0} ? '₹' + ${i.fine} : '-'"></td>
+                        <td>
+                            <form th:action="@{/return-books/return/{id}(id=${i.borrowId})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-success">Return</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(active)}">
+                        <td colspan="8" class="text-center text-muted py-4">No books are currently issued.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-</div>
+    <div class="card content-card">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Recently Returned</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr><th>#</th><th>Book</th><th>Member</th><th>Issued</th><th>Returned</th><th>Fine</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="i : ${history}">
+                        <td th:text="${i.borrowId}"></td>
+                        <td th:text="${i.bookTitle}"></td>
+                        <td th:text="${i.memberName}"></td>
+                        <td th:text="${#temporals.format(i.issueDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${#temporals.format(i.returnDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${i.fine > 0} ? '₹' + ${i.fine} : '-'"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(history)}">
+                        <td colspan="6" class="text-center text-muted py-4">No returns yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
 
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

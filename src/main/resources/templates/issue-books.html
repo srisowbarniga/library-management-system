@@ -1,48 +1,78 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Issue Book Management</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Issue Book')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>📖 Issue Book Management</h1>
-</header>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h2 class="page-title mb-4">📖 Issue Book</h2>
 
-<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card content-card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">New Issue</h5>
+                    <form th:action="@{/issue-books/issue}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Book (available only)</label>
+                            <select name="bookId" class="form-select" required>
+                                <option value="" disabled selected>Select a book</option>
+                                <option th:each="b : ${availableBooks}" th:value="${b.id}"
+                                        th:text="${b.title} + ' - ' + ${b.author}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Member</label>
+                            <select name="memberId" class="form-select" required>
+                                <option value="" disabled selected>Select a member</option>
+                                <option th:each="m : ${members}" th:value="${m.memberId}"
+                                        th:text="${m.name} + ' (ID ' + ${m.memberId} + ')'"></option>
+                            </select>
+                        </div>
+                        <p class="text-muted small">Due date is set automatically
+                            (<span th:text="${loanDays}">14</span> days from today). Maximum <span th:text="${maxBooks}">3</span> books per member.</p>
+                        <button type="submit" class="btn btn-primary w-100">Issue Book</button>
+                    </form>
+                </div>
+            </div>
+        </div>
 
-    <div class="card">
-
-        <h2>Issued Books</h2>
-
-        <table border="1" cellpadding="10">
-
-			<tr>
-			    <th>ID</th>
-			    <th>Book ID</th>
-			    <th>Member ID</th>
-			    <th>Issue Date</th>
-			    <th>Return Date</th>
-			</tr>
-
-			<tr th:each="issue : ${issueBooks}">
-			    <td th:text="${issue.borrow_id}"></td>
-			    <td th:text="${issue.book_id}"></td>
-			    <td th:text="${issue.member_id}"></td>
-			    <td th:text="${issue.issue_date}"></td>
-			    <td th:text="${issue.return_date}"></td>
-			</tr>
-
-        </table>
-
-        <br>
-
-        <a href="/home">⬅ Back to Dashboard</a>
-
+        <div class="col-lg-8">
+            <div class="card content-card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">All Issue Records</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                            <tr><th>#</th><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th>Fine</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="i : ${issues}">
+                                <td th:text="${i.borrowId}"></td>
+                                <td th:text="${i.bookTitle}"></td>
+                                <td th:text="${i.memberName}"></td>
+                                <td th:text="${#temporals.format(i.issueDate, 'dd MMM yyyy')}"></td>
+                                <td th:text="${#temporals.format(i.dueDate, 'dd MMM yyyy')}"></td>
+                                <td>
+                                    <span th:if="${i.returned}" class="badge text-bg-success">Returned</span>
+                                    <span th:if="${i.overdue}" class="badge text-bg-danger">Overdue</span>
+                                    <span th:if="${!i.returned and !i.overdue}" class="badge text-bg-primary">Issued</span>
+                                </td>
+                                <td th:text="${i.fine > 0} ? '₹' + ${i.fine} : '-'"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(issues)}">
+                                <td colspan="7" class="text-center text-muted py-4">No books issued yet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+</main>
 
-</div>
-
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

@@ -1,49 +1,88 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>My Account</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
+<head th:replace="~{fragments/layout :: head('My Account')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<header>
-    <h1>👤 My Account</h1>
-</header>
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h2 class="page-title mb-1">👤 My Account</h2>
+    <p class="text-muted mb-4">Welcome, <strong th:text="${memberName}">Student</strong></p>
 
-<div class="container">
-
-    <div class="card">
-
-        <h2>My Issued Books</h2>
-
-        <table border="1" cellpadding="10">
-            <tr>
-                <th>Book ID</th>
-                <th>Issue Date</th>
-                <th>Due Date</th>
-                <th>Return Date</th>
-                <th>Fine (₹)</th>
-            </tr>
-
-            <tr th:each="row : ${accountData}">
-                <td th:text="${row.bookId}"></td>
-                <td th:text="${row.issueDate}"></td>
-                <td th:text="${row.dueDate}"></td>
-                <td th:text="${row.returnDate != null and !row.returnDate.isEmpty()} ? ${row.returnDate} : 'Not Returned'"></td>
-                <td th:text="${row.fine > 0} ? ${row.fine} : '0'"></td>
-            </tr>
-        </table>
-
-        <p style="margin-top:15px; color:#555;">
-            <em>Note: Shows all issue records for now. Personalized per-student view coming once login is linked to your account.</em>
-        </p>
-
-        <br>
-        <a href="/home">⬅ Back to Dashboard</a>
-
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="card stat-card text-center p-3">
+            <div class="stat-number"><span th:text="${borrowedNow}">0</span>/<span th:text="${maxBooks}">3</span></div>
+            <div class="stat-label">Books with me</div></div></div>
+        <div class="col-6 col-md-3"><div class="card stat-card danger text-center p-3">
+            <div class="stat-number" th:text="'₹' + ${finesDue}">₹0</div><div class="stat-label">Fine due now</div></div></div>
     </div>
 
-</div>
+    <h5 class="page-title mb-3">📖 Recommended for you</h5>
+    <div class="mb-4" th:replace="~{fragments/layout :: recommendations(${recommendations})}"></div>
 
+    <div class="card content-card mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">My Reservations</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr><th>Book</th><th>Reserved on</th><th>Queue position</th><th>Status</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="res : ${reservations}">
+                        <td th:text="${res.bookTitle}"></td>
+                        <td th:text="${#temporals.format(res.reservedDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${res.position}"></td>
+                        <td>
+                            <span th:if="${res.ready}" class="badge text-bg-success">Ready - collect from library</span>
+                            <span th:unless="${res.ready}" class="badge text-bg-secondary">Waiting</span>
+                        </td>
+                        <td>
+                            <form th:action="@{/reservations/cancel/{id}(id=${res.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(reservations)}">
+                        <td colspan="5" class="text-center text-muted py-4">No active reservations.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card content-card">
+        <div class="card-body">
+            <h5 class="card-title mb-3">My Borrowing History</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${r.bookTitle}"></td>
+                        <td th:text="${#temporals.format(r.issueDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${#temporals.format(r.dueDate, 'dd MMM yyyy')}"></td>
+                        <td th:text="${r.returned} ? ${#temporals.format(r.returnDate, 'dd MMM yyyy')} : 'Not returned'"></td>
+                        <td>
+                            <span th:if="${r.returned}" class="badge text-bg-success">Returned</span>
+                            <span th:if="${r.overdue}" class="badge text-bg-danger">Overdue</span>
+                            <span th:if="${!r.returned and !r.overdue}" class="badge text-bg-primary">Issued</span>
+                        </td>
+                        <td th:text="${r.fine > 0} ? '₹' + ${r.fine} : '-'"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rows)}">
+                        <td colspan="6" class="text-center text-muted py-4">You have not borrowed any books yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>
