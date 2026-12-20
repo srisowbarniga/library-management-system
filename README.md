@@ -3,8 +3,7 @@
 A full-stack library management web application built with **Spring Boot**, **Spring Security**, **MySQL** and **Thymeleaf**.
 Admins manage books, members and borrowing. Students search the catalogue, reserve books and track their own borrowing and fines.
 
-> **Live demo:** _add your deployed link here_
-
+> **Live demo:**  https://library-management-system-xot8.onrender.com
 ## ✨ Features
 
 ### 🔐 Authentication and roles
